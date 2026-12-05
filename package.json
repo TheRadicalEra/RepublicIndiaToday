@@ -1,25 +1,42 @@
 {
-  "name": "rep",
+  "name": "republicindiatoday",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:security": "node --env-file=.env.test scripts/security-test.mjs",
+    "seed:demo": "node --env-file=.env.test scripts/seed-demo.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test:upload": "node --env-file=.env.test scripts/upload-test.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.2",
+    "@tiptap/extension-image": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/react": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
+    "aws4fetch": "^1.0.20",
     "next": "16.4.6",
+    "next-intl": "^4.16.2",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "sanitize-html": "^2.18.2",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/sanitize-html": "^2.16.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "supabase": "^3.4.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
