@@ -14,6 +14,7 @@ import { CategoryBar } from "@/components/CategoryNav";
 import { BottomTabs } from "@/components/BottomTabs";
 import { SiteFooter } from "@/components/SiteFooter";
 import { InstallPrompt } from "@/components/InstallPrompt";
+import { domGuardScript } from "@/lib/domGuard";
 import { SearchIcon, UserIcon } from "@/components/Icons";
 import "../globals.css";
 
@@ -65,6 +66,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       className={`${inter.variable} ${gujarati.variable} ${gujaratiHead.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: domGuardScript }} />
       </head>
       <body className="min-h-dvh pb-20 lg:pb-0">
         <NextIntlClientProvider>

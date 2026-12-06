@@ -1,0 +1,1 @@
+export const domGuardScript = `(()=>{var p=Node.prototype;if(p.__gtPatched)return;p.__gtPatched=true;var r=p.removeChild,i=p.insertBefore;p.removeChild=function(c){if(c.parentNode!==this)return c;return r.call(this,c)};p.insertBefore=function(n,f){if(f&&f.parentNode!==this)return n;return i.call(this,n,f)}})()`;

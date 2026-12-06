@@ -14,22 +14,6 @@ declare global {
   interface Window { google?: TranslateApi; googleTranslateElementInit?: () => void }
 }
 
-function patchDomForTranslate() {
-  const proto = Node.prototype as Node & { __gtPatched?: boolean };
-  if (proto.__gtPatched) return;
-  proto.__gtPatched = true;
-  const removeChild = proto.removeChild;
-  proto.removeChild = function <T extends Node>(this: Node, child: T): T {
-    if (child.parentNode !== this) return child;
-    return removeChild.call(this, child) as T;
-  };
-  const insertBefore = proto.insertBefore;
-  proto.insertBefore = function <T extends Node>(this: Node, node: T, ref: Node | null): T {
-    if (ref && ref.parentNode !== this) return node;
-    return insertBefore.call(this, node, ref) as T;
-  };
-}
-
 function init() {
   const el = document.getElementById(CONTAINER_ID);
   const api = window.google?.translate;
@@ -46,7 +30,6 @@ export function TranslateWidget({ label }: { label: string }) {
 
   function start() {
     setOpen(true);
-    patchDomForTranslate();
     if (window.google?.translate) {
       requestAnimationFrame(init); // script already loaded (e.g. after visiting another article)
       return;
