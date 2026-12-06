@@ -8,7 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { DEFAULT_SHARE_IMAGE, SITE_URL, TWITTER_HANDLE } from "@/lib/env";
 import { getCategories } from "@/lib/queries";
 import { Logo } from "@/components/Logo";
-import { ThemeToggle, themeInitScript } from "@/components/ThemeToggle";
+import { ThemeSync, ThemeToggle, themeInitScript } from "@/components/ThemeToggle";
 import { LangToggle } from "@/components/LangToggle";
 import { CategoryBar } from "@/components/CategoryNav";
 import { BottomTabs } from "@/components/BottomTabs";
@@ -70,6 +70,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       </head>
       <body className="min-h-dvh pb-20 lg:pb-0">
         <NextIntlClientProvider>
+          <ThemeSync />
           <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-brand focus:px-3 focus:py-2 focus:text-on-fill">
             {t("nav.skip")}
           </a>

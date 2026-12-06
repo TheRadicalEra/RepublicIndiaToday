@@ -54,6 +54,8 @@ try {
   const ok = await upload(approved.token, "article", jpeg());
   check("approved reporter → 200", ok.status === 200, JSON.stringify(ok));
   check("key is scoped to the uploader", ok.body.key?.startsWith(`articles/${approved.id}/`), ok.body.key);
+  const big = await upload(approved.token, "article", jpeg(600 * 1024));
+  check("realistic 600 KB photo → 200", big.status === 200, JSON.stringify(big));
   check("approved reporter cannot upload site assets → 403", (await upload(approved.token, "site", jpeg())).status === 403);
   const site = await upload(admin.token, "site", jpeg());
   check("admin can upload site assets", site.status === 200 && site.body.key?.startsWith(`site/${admin.id}/`));

@@ -21,7 +21,7 @@ const objectUrl = (key: string) =>
 
 export async function putObject(key: string, body: Uint8Array<ArrayBuffer>, contentType: string) {
   if (!client) throw new Error("R2 is not configured");
-  const res = await client.fetch(objectUrl(key), {
+  const signed = await client.sign(objectUrl(key), {
     method: "PUT",
     body,
     headers: {
@@ -29,6 +29,9 @@ export async function putObject(key: string, body: Uint8Array<ArrayBuffer>, cont
       "Cache-Control": "public, max-age=31536000, immutable",
     },
   });
+  const headers = new Headers(signed.headers);
+  headers.set("Content-Length", String(body.byteLength));
+  const res = await fetch(signed.url, { method: "PUT", headers, body, cache: "no-store" });
   if (!res.ok) throw new Error(`R2 upload failed: ${res.status} ${await res.text().catch(() => "")}`);
 }
 

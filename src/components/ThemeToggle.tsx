@@ -1,12 +1,36 @@
 "use client";
+import { useLayoutEffect } from "react";
+import { useLocale } from "next-intl";
 
 export const themeInitScript = `(()=>{try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()`;
 
+function savedDark() {
+  try {
+    const t = localStorage.getItem("theme");
+    return t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches);
+  } catch {
+    return false;
+  }
+}
+
+function applyTheme(dark: boolean) {
+  document.documentElement.classList.toggle("dark", dark);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0c1016" : "#0b3d91");
+}
+
+export function ThemeSync() {
+  const locale = useLocale();
+  useLayoutEffect(() => {
+    applyTheme(savedDark());
+  }, [locale]);
+  return null;
+}
+
 export function ThemeToggle({ label }: { label: string }) {
   function toggle() {
-    const dark = document.documentElement.classList.toggle("dark");
+    const dark = !document.documentElement.classList.contains("dark");
     try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch {}
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0c1016" : "#0b3d91");
+    applyTheme(dark);
   }
   return (
     <button type="button" onClick={toggle} aria-label={label} title={label}
