@@ -7,6 +7,7 @@ import { getSetting } from "@/lib/queries";
 import { imageUrl } from "@/lib/format";
 import { PaymentUpload } from "@/components/PaymentUpload";
 import { ProfileForm } from "@/components/ProfileForm";
+import { PhotoUpload } from "@/components/PhotoUpload";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Notice, SubmitButton } from "@/components/ui";
 
@@ -89,6 +90,10 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/accou
 
       <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
         <h2 className="font-head mb-3 text-lg font-bold text-ink">{t("account.profile")}</h2>
+        <div className="mb-4">
+          <p className="mb-2 text-sm font-semibold text-muted">{t("account.photo")}</p>
+          <PhotoUpload current={imageUrl(profile.photo_path)} />
+        </div>
         <ProfileForm name={profile.name} mobile={profile.mobile} city={profile.city} />
       </section>
     </div>

@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { deleteObject } from "@/lib/r2";
 
 export type Result = { ok?: boolean; error?: string } | undefined;
 
@@ -25,6 +26,20 @@ export async function updateOwnProfile(_: Result, form: FormData): Promise<Resul
   if (name.length < 2 || !/^(\+?91)?[6-9]\d{9}$/.test(mobile) || city.length < 2) return { error: "invalid" };
   const { error } = await supabase.from("profiles").update({ name, mobile, city }).eq("id", user.id);
   if (error) return { error: error.message };
-  revalidatePath("/[locale]/account", "page");
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function setOwnPhoto(path: string | null): Promise<Result> {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "auth" };
+  if (path !== null && (typeof path !== "string" || !path.startsWith(`avatars/${user.id}/`) || path.length > 200)) return { error: "path" };
+  const { data: before } = await supabase.from("profiles").select("photo_path").eq("id", user.id).maybeSingle();
+  const { error } = await supabase.from("profiles").update({ photo_path: path }).eq("id", user.id);
+  if (error) return { error: error.message };
+  const old = before?.photo_path;
+  if (old && old !== path && old.startsWith(`avatars/${user.id}/`)) await deleteObject(old).catch(() => {});
+  revalidatePath("/", "layout");
   return { ok: true };
 }

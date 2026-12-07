@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: supabaseUrl.protocol.replace(":", "") as "http" | "https",

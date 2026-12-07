@@ -40,17 +40,19 @@ export async function POST(req: NextRequest) {
   const form = await req.formData().catch(() => null);
   const kind = form?.get("kind");
   const file = form?.get("file");
-  if (!(file instanceof File) || (kind !== "article" && kind !== "site")) return json(400, { error: "bad request" });
+  if (!(file instanceof File) || (kind !== "article" && kind !== "site" && kind !== "avatar")) return json(400, { error: "bad request" });
 
   const admin = profile.role === "admin" && profile.status !== "suspended";
-  if (kind === "site" ? !admin : !(admin || profile.status === "approved")) return json(403, { error: "forbidden" });
+  const allowed = kind === "site" ? admin : kind === "avatar" ? profile.status !== "suspended" : admin || profile.status === "approved";
+  if (!allowed) return json(403, { error: "forbidden" });
 
   if (file.size > MAX_UPLOAD_BYTES) return json(413, { error: "size" });
   const bytes = new Uint8Array(await file.arrayBuffer());
   const detected = sniff(bytes);
   if (!detected) return json(415, { error: "type" });
 
-  const key = `${kind === "site" ? "site" : "articles"}/${profile.id}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${detected.ext}`;
+  const folder = kind === "site" ? "site" : kind === "avatar" ? "avatars" : "articles";
+  const key = `${folder}/${profile.id}/${Date.now()}-${crypto.randomUUID().slice(0, 8)}.${detected.ext}`;
   try {
     await putObject(key, bytes, detected.type);
   } catch (e) {

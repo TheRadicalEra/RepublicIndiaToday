@@ -9,7 +9,7 @@ import { Ticker } from "@/components/Ticker";
 import { GridCard, HeroCard, ListCard } from "@/components/NewsCard";
 import { alternates } from "@/lib/seo";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;

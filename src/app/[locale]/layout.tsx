@@ -15,6 +15,7 @@ import { BottomTabs } from "@/components/BottomTabs";
 import { SiteFooter } from "@/components/SiteFooter";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { domGuardScript } from "@/lib/domGuard";
+import { Analytics } from "@vercel/analytics/next";
 import { SearchIcon, UserIcon } from "@/components/Icons";
 import "../globals.css";
 
@@ -113,6 +114,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             action: t("install.action"), dismiss: t("install.dismiss"),
           }} />
         </NextIntlClientProvider>
+        <Analytics />
       </body>
     </html>
   );

@@ -81,7 +81,21 @@
     "checkEmail": "We sent a confirmation link to your email. Open it, then log in.",
     "invalidInput": "Please check the highlighted fields.",
     "emailTaken": "An account with this email already exists.",
-    "genericError": "Something went wrong. Please try again."
+    "genericError": "Something went wrong. Please try again.",
+    "forgotPassword": "Forgot password?",
+    "forgotTitle": "Reset your password",
+    "forgotIntro": "Enter your account email. We'll send you a link to set a new password.",
+    "sendResetLink": "Send reset link",
+    "resetSent": "If an account exists for this email, we've sent a password reset link. Check your inbox (and spam folder).",
+    "backToLogin": "Back to login",
+    "resetTitle": "Set a new password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "savePassword": "Save password",
+    "passwordMismatch": "Passwords must match and be at least 8 characters.",
+    "samePassword": "The new password must be different from the old one.",
+    "resetExpired": "This reset link has expired or was already used. Please request a new one.",
+    "tooManyRequests": "Too many requests. Please wait a minute and try again."
   },
   "account": {
     "title": "My account",
@@ -112,6 +126,12 @@
     "fileType": "Only JPG, PNG or WebP images are allowed.",
     "profile": "Profile",
     "save": "Save",
+    "photo": "Your photo (shown next to your name on your articles)",
+    "photoUpload": "Upload photo",
+    "photoChange": "Change photo",
+    "photoRemove": "Remove",
+    "photoSaved": "Photo saved.",
+    "photoHint": "A clear face photo. JPG, PNG or WebP.",
     "saved": "Saved."
   },
   "dashboard": {

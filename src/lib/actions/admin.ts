@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile, isAdmin } from "@/lib/auth";
 import { sanitizeArticleHtml } from "@/lib/sanitize";
+import { sendApprovedEmail } from "@/lib/mail";
 
 export type AdminState = { ok?: boolean; error?: string } | undefined;
 
@@ -20,10 +21,14 @@ export async function setReporterStatus(form: FormData) {
   const status = String(form.get("status") ?? "") as (typeof STATUSES)[number];
   if (!id || !STATUSES.includes(status)) return;
   const reason = String(form.get("reason") ?? "").trim().slice(0, 500);
-  await supabase
+  const { data: before } = await supabase.from("profiles").select("status,email,name").eq("id", id).maybeSingle();
+  const { error } = await supabase
     .from("profiles")
     .update({ status, rejection_reason: status === "rejected" || status === "suspended" ? reason || null : null })
     .eq("id", id);
+  if (!error && status === "approved" && before && before.status !== "approved" && before.email) {
+    await sendApprovedEmail(before.email, before.name).catch((e) => console.error("approval email failed:", e));
+  }
   revalidatePath("/[locale]/admin", "layout");
 }
 

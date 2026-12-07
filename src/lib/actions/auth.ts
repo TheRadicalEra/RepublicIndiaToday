@@ -56,3 +56,26 @@ export async function logout() {
   await supabase.auth.signOut();
   redirect({ href: "/", locale: await getLocale() });
 }
+
+export async function requestPasswordReset(_: AuthState, form: FormData): Promise<AuthState> {
+  const email = str(form, "email").toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "invalidInput", fields: { email } };
+  const locale = await getLocale();
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${SITE_URL}/auth/confirm?next=${locale === "en" ? "/en/reset-password" : "/reset-password"}`,
+  });
+  if (error && /rate|seconds/i.test(error.message)) return { error: "tooManyRequests", fields: { email } };
+  return { info: "resetSent" };
+}
+
+export async function updatePassword(_: AuthState, form: FormData): Promise<AuthState> {
+  const password = String(form.get("password") ?? "");
+  if (password.length < 8 || password !== String(form.get("confirm") ?? "")) return { error: "passwordMismatch" };
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "resetExpired" };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: /different|same/i.test(error.message) ? "samePassword" : "genericError" };
+  redirect({ href: "/account", locale: await getLocale() });
+}

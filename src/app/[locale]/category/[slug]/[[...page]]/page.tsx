@@ -9,7 +9,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { HeroCard, ListCard } from "@/components/NewsCard";
 import { Pager, parsePage } from "@/components/Pager";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 const PER_PAGE = 20;
 
 type P = PageProps<"/[locale]/category/[slug]/[[...page]]">;

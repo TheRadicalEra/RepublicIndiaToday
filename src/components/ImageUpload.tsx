@@ -6,7 +6,7 @@ export const MAX_BYTES = 5 * 1024 * 1024;
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
-export type UploadTarget = "article" | "site" | "payment";
+export type UploadTarget = "article" | "site" | "payment" | "avatar";
 
 async function compress(file: File, maxSide = 1920): Promise<Blob> {
   try {
@@ -48,7 +48,7 @@ export async function uploadImage(target: UploadTarget, file: File, userId?: str
 
   const body = new FormData();
   body.set("kind", target);
-  body.set("file", await compress(file));
+  body.set("file", await compress(file, target === "avatar" ? 512 : 1920));
   const res = await fetch("/api/upload", { method: "POST", body });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error === "size" ? "size" : data.error === "type" ? "type" : data.error || "upload failed");

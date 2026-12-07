@@ -7,7 +7,7 @@ const encodePath = (p: string) => p.split("/").map(encodeURIComponent).join("/")
 export function imageUrl(path: string | null | undefined, bucket = "article-images") {
   if (!path) return null;
   if (/^https?:\/\//.test(path)) return path;
-  if (/^(articles|site)\//.test(path)) return `${R2_PUBLIC_URL}/${encodePath(path)}`;
+  if (/^(articles|site|avatars)\//.test(path)) return `${R2_PUBLIC_URL}/${encodePath(path)}`;
   return `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${path
     .split("/")
     .map(encodeURIComponent)
@@ -18,8 +18,8 @@ export function categoryName(c: Pick<Category, "name_gu" | "name_en">, locale: s
   return locale === "en" ? c.name_en : c.name_gu;
 }
 
-export function articleHref(a: { id: number; slug: string }) {
-  return `/news/${a.id}/${encodeURIComponent(a.slug)}`;
+export function articleHref(a: { id: number }) {
+  return `/news/${a.id}`;
 }
 
 export function formatDate(iso: string | null | undefined, locale: Lang | string, withTime = true) {

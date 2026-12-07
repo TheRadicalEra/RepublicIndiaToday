@@ -5,7 +5,7 @@ import { routing } from "./i18n/routing";
 
 const intl = createIntlMiddleware(routing);
 
-const PRIVATE = /^\/(?:en\/)?(?:account|dashboard|admin|login|register)(?:\/|$)/;
+const PRIVATE = /^\/(?:en\/)?(?:account|dashboard|admin|login|register|forgot-password|reset-password)(?:\/|$)/;
 
 export async function proxy(request: NextRequest) {
   const response = intl(request);

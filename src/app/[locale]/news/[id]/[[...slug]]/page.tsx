@@ -3,7 +3,7 @@ import type { Lang } from "@/lib/types";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link, redirect } from "@/i18n/navigation";
+import { Link, permanentRedirect } from "@/i18n/navigation";
 import { getArticle, getCategories, getRelated } from "@/lib/queries";
 import { articleHref, categoryName, formatDate, imageUrl } from "@/lib/format";
 import { sanitizeArticleHtml, stripHtml } from "@/lib/sanitize";
@@ -16,7 +16,7 @@ import { ShareButtons } from "@/components/ShareButtons";
 import { TranslateWidget } from "@/components/TranslateWidget";
 import { ClockIcon, UserIcon } from "@/components/Icons";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 type P = PageProps<"/[locale]/news/[id]/[[...slug]]">;
 
 export function generateStaticParams() {
@@ -25,10 +25,6 @@ export function generateStaticParams() {
 
 function parseId(id: string) {
   return /^\d{1,12}$/.test(id) ? Number(id) : null;
-}
-
-function safeDecode(s: string) {
-  try { return decodeURIComponent(s); } catch { return s; }
 }
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -68,14 +64,14 @@ export default async function ArticlePage({ params }: P) {
   const article = n ? await getArticle(n) : null;
   if (!article) notFound();
 
-  const currentSlug = slug?.length ? safeDecode(slug.join("/")) : "";
-  if (currentSlug !== article.slug) redirect({ href: articleHref(article), locale });
+  if (slug?.length) permanentRedirect({ href: articleHref(article), locale });
 
   const [t, categories, related] = await Promise.all([
     getTranslations(), getCategories(), getRelated(article, 6),
   ]);
   const category = categories.find((c) => c.id === article.category_id) ?? null;
   const cover = imageUrl(article.cover_image_path);
+  const authorPhoto = imageUrl(article.author_photo_path);
   const url = absoluteUrl(articleHref(article), locale);
   const html = sanitizeArticleHtml(article.body);
 
@@ -90,7 +86,7 @@ export default async function ArticlePage({ params }: P) {
     mainEntityOfPage: { "@type": "WebPage", "@id": url },
     image: cover ? [cover] : undefined,
     articleSection: category ? categoryName(category, locale) : undefined,
-    author: article.author_name ? [{ "@type": "Person", name: article.author_name }] : undefined,
+    author: article.author_name ? [{ "@type": "Person", name: article.author_name, ...(authorPhoto ? { image: authorPhoto } : {}) }] : undefined,
     publisher: {
       "@type": "NewsMediaOrganization",
       name: SITE_NAME,
@@ -131,8 +127,14 @@ export default async function ArticlePage({ params }: P) {
 
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-line py-3 text-sm text-muted">
           {article.author_name && (
-            <span className="inline-flex items-center gap-1.5">
-              <UserIcon className="h-4 w-4" /> {t("news.by", { name: article.author_name })}
+            <span className="inline-flex items-center gap-2">
+              {authorPhoto ? (
+                <Image src={authorPhoto} alt={article.author_name} width={32} height={32}
+                  className="h-8 w-8 rounded-full border border-line object-cover" />
+              ) : (
+                <UserIcon className="h-4 w-4" />
+              )}
+              {t("news.by", { name: article.author_name })}
             </span>
           )}
           <span className="inline-flex items-center gap-1.5">

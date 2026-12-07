@@ -7,7 +7,7 @@ import { alternates } from "@/lib/seo";
 import type { Lang } from "@/lib/types";
 import { PublicShell } from "@/components/PublicShell";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 type P = PageProps<"/[locale]/categories">;
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {

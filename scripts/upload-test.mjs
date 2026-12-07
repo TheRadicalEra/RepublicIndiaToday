@@ -68,6 +68,9 @@ try {
   check("SVG (script-capable) → 415", (await upload(approved.token, "article", svg, "image/svg+xml", "x.svg")).status === 415);
   check("file over 4 MB → 413", (await upload(approved.token, "article", jpeg(4 * 1024 * 1024 + 1))).status === 413);
   check("missing kind → 400", (await upload(approved.token, null, jpeg())).status === 400);
+  const av = await upload(pending.token, "avatar", jpeg());
+  check("pending reporter can upload own photo", av.status === 200 && av.body.key?.startsWith(`avatars/${pending.id}/`), JSON.stringify(av));
+  check("suspended reporter cannot upload photo → 403", (await upload(suspended.token, "avatar", jpeg())).status === 403);
 
   console.log("\nServing");
   if (PUBLIC && ok.body.key) {

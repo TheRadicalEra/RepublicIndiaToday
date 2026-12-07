@@ -82,7 +82,7 @@ export const getArticle = cache(async (id: number): Promise<Article | null> => {
   const { data } = await publicDb
     .from("articles")
     .select(
-      `${CARD_COLUMNS},author_id,body,status,featured_requested,is_featured,created_at,updated_at`,
+      `${CARD_COLUMNS},author_photo_path,author_id,body,status,featured_requested,is_featured,created_at,updated_at`,
     )
     .eq("id", id)
     .eq("status", "published")

@@ -7,7 +7,7 @@ import { alternates } from "@/lib/seo";
 import type { Lang } from "@/lib/types";
 import { PublicShell } from "@/components/PublicShell";
 
-export const revalidate = 300;
+export const revalidate = 86400;
 const PAGES = ["about", "contact"] as const;
 type PageContent = { title_gu: string; title_en: string; body_gu: string; body_en: string };
 type P = PageProps<"/[locale]/p/[key]">;

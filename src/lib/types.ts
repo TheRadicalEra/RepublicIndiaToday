@@ -11,6 +11,7 @@ export type Profile = {
   status: ProfileStatus;
   rejection_reason: string | null;
   payment_screenshot_path: string | null;
+  photo_path: string | null;
   payment_submitted_at: string | null;
   created_at: string;
 };
@@ -38,6 +39,7 @@ export type ArticleCard = {
 };
 
 export type Article = ArticleCard & {
+  author_photo_path: string | null;
   author_id: string;
   body: string;
   status: "draft" | "published";
