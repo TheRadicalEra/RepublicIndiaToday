@@ -14,9 +14,10 @@ import { PublicShell, SectionTitle } from "@/components/PublicShell";
 import { GridCard } from "@/components/NewsCard";
 import { ShareButtons } from "@/components/ShareButtons";
 import { TranslateWidget } from "@/components/TranslateWidget";
+import { AdBanners } from "@/components/AdBanners";
 import { ClockIcon, UserIcon } from "@/components/Icons";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 type P = PageProps<"/[locale]/news/[id]/[[...slug]]">;
 
 export function generateStaticParams() {
@@ -145,12 +146,16 @@ export default async function ArticlePage({ params }: P) {
         </div>
 
         {cover && (
-          <figure className="relative -mx-4 mt-4 aspect-[16/9] overflow-hidden bg-surface-2 sm:mx-0 sm:rounded-xl">
-            <Image src={cover} alt={article.title} fill priority sizes="(min-width:1280px) 700px, (min-width:1024px) 60vw, 100vw" className="object-cover" />
+          <figure className="-mx-4 mt-4 overflow-hidden bg-surface-2 sm:mx-0 sm:rounded-xl">
+            <Image src={cover} alt={article.title} width={1200} height={675} priority
+              sizes="(min-width:1280px) 700px, (min-width:1024px) 60vw, 100vw"
+              className="mx-auto h-auto max-h-[80vh] w-full object-contain" />
           </figure>
         )}
 
         <div className="prose-news mt-5" dangerouslySetInnerHTML={{ __html: html }} />
+
+        <AdBanners locale={locale} className="mt-6" />
 
         <div className="mt-8 border-t border-line pt-4">
           <p className="mb-2 text-sm font-semibold text-muted">{t("news.shareOn")}</p>

@@ -5,7 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
-import { DEFAULT_SHARE_IMAGE, SITE_URL, TWITTER_HANDLE } from "@/lib/env";
+import { ADSENSE_CLIENT, DEFAULT_SHARE_IMAGE, SITE_URL, TWITTER_HANDLE } from "@/lib/env";
 import { getCategories } from "@/lib/queries";
 import { Logo } from "@/components/Logo";
 import { ThemeSync, ThemeToggle, themeInitScript } from "@/components/ThemeToggle";
@@ -51,6 +51,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
     openGraph: { siteName: t("name"), locale: locale === "gu" ? "gu_IN" : "en_IN", type: "website", images: [DEFAULT_SHARE_IMAGE] },
     twitter: { card: "summary_large_image", site: TWITTER_HANDLE, images: [DEFAULT_SHARE_IMAGE.url] },
     icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+    other: ADSENSE_CLIENT ? { "google-adsense-account": ADSENSE_CLIENT } : undefined,
   };
 }
 

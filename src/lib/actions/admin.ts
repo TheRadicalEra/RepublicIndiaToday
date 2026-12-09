@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile, isAdmin } from "@/lib/auth";
 import { sanitizeArticleHtml } from "@/lib/sanitize";
 import { sendApprovedEmail } from "@/lib/mail";
+import { revalidateEverything } from "@/lib/revalidate";
 
 export type AdminState = { ok?: boolean; error?: string } | undefined;
 
@@ -55,7 +56,7 @@ export async function saveCategory(_: AdminState, form: FormData): Promise<Admin
     ? await supabase.from("categories").update(row).eq("id", id)
     : await supabase.from("categories").insert(row);
   if (error) return { error: error.code === "23505" ? "slug exists" : error.message };
-  revalidatePath("/", "layout");
+  revalidateEverything();
   return { ok: true };
 }
 
@@ -64,7 +65,7 @@ export async function deleteCategory(form: FormData) {
   const id = Number(form.get("id"));
   if (!id) return;
   await supabase.from("categories").delete().eq("id", id);
-  revalidatePath("/", "layout");
+  revalidateEverything();
 }
 
 async function upsertSetting(key: string, value: unknown) {
@@ -92,7 +93,7 @@ export async function saveFeaturedSlots(_: AdminState, form: FormData): Promise<
   const ids = form.getAll("slot").map(Number).filter((n) => Number.isInteger(n) && n > 0);
   const error = await upsertSetting("featured_slots", [...new Set(ids)].slice(0, 4));
   if (error) return { error: error.message };
-  revalidatePath("/", "layout");
+  revalidatePath("/[locale]", "page");
   return { ok: true };
 }
 
@@ -107,6 +108,37 @@ export async function saveStaticPage(_: AdminState, form: FormData): Promise<Adm
   };
   const error = await upsertSetting(`page_${key}`, value);
   if (error) return { error: error.message };
-  revalidatePath("/", "layout");
+  revalidatePath("/[locale]/p/[key]", "page");
+  return { ok: true };
+}
+
+const MAX_AD_BANNERS = 3;
+
+function safeAdLink(raw: string) {
+  const s = raw.trim().slice(0, 500);
+  if (!s) return "";
+  if (s.startsWith("/") && !s.startsWith("//")) return s;
+  try {
+    const u = new URL(s);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveAdBanners(_: AdminState, form: FormData): Promise<AdminState> {
+  const banners: { path: string; link: string }[] = [];
+  for (let i = 0; i < MAX_AD_BANNERS; i++) {
+    const path = String(form.get(`path_${i}`) ?? "").trim();
+    if (!path) continue;
+    if (!/^site\/[\w-]+\/[\w.-]+$/.test(path)) return { error: "invalid image" };
+    const link = safeAdLink(String(form.get(`link_${i}`) ?? ""));
+    if (link === null) return { error: `Banner ${i + 1}: link must start with https://` };
+    banners.push({ path, link });
+  }
+  const error = await upsertSetting("ad_banners", banners);
+  if (error) return { error: error.message };
+  revalidatePath("/[locale]", "page");
+  revalidatePath("/[locale]/news/[id]/[[...slug]]", "page");
   return { ok: true };
 }

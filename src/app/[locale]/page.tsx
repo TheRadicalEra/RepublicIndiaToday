@@ -6,10 +6,11 @@ import { categoryName } from "@/lib/format";
 import type { Category, Lang } from "@/lib/types";
 import { PublicShell, SectionTitle } from "@/components/PublicShell";
 import { Ticker } from "@/components/Ticker";
+import { AdBanners } from "@/components/AdBanners";
 import { GridCard, HeroCard, ListCard } from "@/components/NewsCard";
 import { alternates } from "@/lib/seo";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
@@ -43,6 +44,7 @@ export default async function Home({ params }: PageProps<"/[locale]">) {
       <h1 className="sr-only">{t("site.name")} – {t("site.tagline")}</h1>
       <div className="space-y-5">
         <Ticker items={breaking} label={t("news.breaking")} />
+        <AdBanners locale={locale} />
 
         {!hero && <p className="rounded-2xl border border-line bg-surface p-8 text-center text-muted">{t("news.noArticles")}</p>}
 

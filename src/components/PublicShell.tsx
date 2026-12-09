@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { getCategories } from "@/lib/queries";
 import type { Lang } from "@/lib/types";
+import { ADSENSE_CLIENT } from "@/lib/env";
 import { CategorySidebar } from "./CategoryNav";
 import { RightRail } from "./RightRail";
 
@@ -12,6 +13,10 @@ export async function PublicShell({ locale, children, railExclude }:
       <CategorySidebar categories={categories} labels={{ home: t("home"), latest: t("latest") }} />
       <main className="min-w-0">{children}</main>
       <RightRail locale={locale} excludeIds={railExclude} />
+      {ADSENSE_CLIENT && (
+        <script async crossOrigin="anonymous"
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} />
+      )}
     </div>
   );
 }

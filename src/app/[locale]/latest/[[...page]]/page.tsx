@@ -8,7 +8,7 @@ import { PublicShell } from "@/components/PublicShell";
 import { ListCard } from "@/components/NewsCard";
 import { Pager, parsePage } from "@/components/Pager";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 const PER_PAGE = 20;
 type P = PageProps<"/[locale]/latest/[[...page]]">;
 

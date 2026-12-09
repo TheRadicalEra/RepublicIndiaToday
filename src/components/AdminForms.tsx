@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
-import { saveCategory, savePaymentQr, saveFeaturedSlots, saveStaticPage, type AdminState } from "@/lib/actions/admin";
+import { saveAdBanners, saveCategory, savePaymentQr, saveFeaturedSlots, saveStaticPage, type AdminState } from "@/lib/actions/admin";
 import type { Category } from "@/lib/types";
 import { imageUrl } from "@/lib/format";
 import { ImagePicker } from "./ImageUpload";
@@ -90,6 +90,47 @@ export function StaticPageForm({ pageKey, page }: { pageKey: string; page: Page 
       <Field label={t("titleEn")}><input name="title_en" defaultValue={page?.title_en} className={inputCls} /></Field>
       <div className="space-y-1"><span className="text-sm font-semibold">{t("bodyEn")}</span><RichEditor name="body_en" initialHtml={page?.body_en ?? ""} minHeight="8rem" /></div>
       <SubmitButton>{t("save")}</SubmitButton>
+    </form>
+  );
+}
+
+type Banner = { path: string; link: string };
+export function AdBannersForm({ banners }: { banners: Banner[] }) {
+  const t = useTranslations();
+  const [s, action] = useActionState<AdminState, FormData>(saveAdBanners, undefined);
+  const [rows, setRows] = useState(() =>
+    [0, 1, 2].map((i) => ({ path: banners[i]?.path ?? "", preview: imageUrl(banners[i]?.path) })));
+  const update = (i: number, row: { path: string; preview: string | null }) =>
+    setRows((r) => r.map((x, j) => (j === i ? row : x)));
+  return (
+    <form action={action} className="space-y-4">
+      <Status s={s} />
+      <p className="text-sm text-muted">{t("admin.adBannersHint")}</p>
+      {rows.map((row, i) => (
+        <fieldset key={i} className="space-y-3 rounded-xl border border-line p-3">
+          <legend className="px-1 text-sm font-bold">{t("admin.slot", { n: i + 1 })}</legend>
+          <input type="hidden" name={`path_${i}`} value={row.path} />
+          {row.preview && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={row.preview} alt="" className="aspect-[3/1] w-full rounded-lg border border-line bg-surface-2 object-contain" />
+          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <ImagePicker target="site" onUploaded={(p, u) => update(i, { path: p, preview: u })}
+              labels={{ choose: t("admin.adUpload"), uploading: t("account.uploading"), tooBig: t("account.fileTooBig"), badType: t("account.fileType") }} />
+            {row.path && (
+              <button type="button" onClick={() => update(i, { path: "", preview: null })}
+                className="rounded-xl px-3 py-2.5 text-sm font-bold text-danger hover:bg-surface-2">
+                {t("admin.adRemove")}
+              </button>
+            )}
+          </div>
+          <Field label={t("admin.adLink")}>
+            <input name={`link_${i}`} type="text" inputMode="url" placeholder="https://"
+              defaultValue={banners[i]?.link} className={inputCls} />
+          </Field>
+        </fieldset>
+      ))}
+      <SubmitButton>{t("admin.save")}</SubmitButton>
     </form>
   );
 }

@@ -4,7 +4,7 @@ import { SITE_URL } from "@/lib/env";
 import { publicDb } from "@/lib/supabase/public";
 import { articleHref } from "@/lib/format";
 
-export const revalidate = 3600;
+export const revalidate = 21600;
 
 const url = (href: string, locale: string) => SITE_URL + getPathname({ href, locale });
 const both = (href: string) => ({ languages: { gu: url(href, "gu"), en: url(href, "en") } });

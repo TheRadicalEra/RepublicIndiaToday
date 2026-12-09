@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidateArticle, revalidateListings } from "@/lib/revalidate";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile, isAdmin, canWrite } from "@/lib/auth";
 import { sanitizeArticleHtml } from "@/lib/sanitize";
@@ -8,8 +8,9 @@ export type SaveState = { error?: string; ok?: boolean; id?: number; status?: st
 
 const PATH_RE = /^(articles\/)?[0-9a-f-]{36}\/[\w.-]{1,80}$/i;
 
-function refreshPublic() {
-  revalidatePath("/", "layout");
+function refreshPublic(id: number) {
+  revalidateArticle(id);
+  revalidateListings();
 }
 
 export async function saveArticle(_: SaveState, form: FormData): Promise<SaveState> {
@@ -41,6 +42,9 @@ export async function saveArticle(_: SaveState, form: FormData): Promise<SaveSta
   }
 
   const supabase = await createClient();
+  const wasPublished = id
+    ? (await supabase.from("articles").select("status").eq("id", id).maybeSingle()).data?.status === "published"
+    : false;
   const query = id
     ? supabase.from("articles").update(row).eq("id", id)
     : supabase.from("articles").insert({ ...row, language: "gu", author_id: profile.id, status: row.status ?? "draft" });
@@ -49,7 +53,7 @@ export async function saveArticle(_: SaveState, form: FormData): Promise<SaveSta
   if (error) return { error: error.code === "42501" ? "forbidden" : error.message };
   if (!data) return { error: "forbidden" }; // RLS filtered the row: not yours, or not approved
 
-  refreshPublic();
+  if (wasPublished || data.status === "published") refreshPublic(data.id);
   return { ok: true, id: data.id, status: data.status };
 }
 
@@ -59,7 +63,7 @@ export async function setArticleStatus(form: FormData) {
   if (!id) return;
   const supabase = await createClient();
   await supabase.from("articles").update({ status }).eq("id", id);
-  refreshPublic();
+  refreshPublic(id);
 }
 
 export async function deleteArticle(form: FormData) {
@@ -67,7 +71,7 @@ export async function deleteArticle(form: FormData) {
   if (!id) return;
   const supabase = await createClient();
   await supabase.from("articles").delete().eq("id", id);
-  refreshPublic();
+  refreshPublic(id);
 }
 
 export async function setArticleFlag(form: FormData) {
@@ -78,5 +82,5 @@ export async function setArticleFlag(form: FormData) {
   if (!id || (flag !== "is_featured" && flag !== "is_breaking")) return;
   const supabase = await createClient();
   await supabase.from("articles").update({ [flag]: form.get("value") === "true" }).eq("id", id);
-  refreshPublic();
+  revalidateListings();
 }

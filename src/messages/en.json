@@ -232,6 +232,14 @@
     "titleEn": "Title (English)",
     "bodyGu": "Content (Gujarati)",
     "bodyEn": "Content (English)",
-    "saved": "Saved."
+    "saved": "Saved.",
+    "adBanners": "Ad banners",
+    "adBannersHint": "Up to 3 landscape banners that slide automatically on the homepage and on every article. Best size: 1200 × 400 px (3:1). The whole image is always shown, nothing is cropped. Leave a slot empty to skip it.",
+    "adUpload": "Upload banner image",
+    "adRemove": "Remove",
+    "adLink": "Link when tapped (optional)"
+  },
+  "ads": {
+    "label": "Advertisement"
   }
 }
