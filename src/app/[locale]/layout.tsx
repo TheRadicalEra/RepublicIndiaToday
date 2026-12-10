@@ -103,7 +103,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <div id="main">{children}</div>
           <SiteFooter labels={{
             followUs: t("nav.followUs"), about: t("nav.about"),
-            contact: t("nav.contact"), becomeReporter: t("nav.becomeReporter"),
+            contact: t("nav.contact"), becomeReporter: t("nav.becomeReporter"), team: t("nav.team"),
           }} />
 
           <BottomTabs labels={{

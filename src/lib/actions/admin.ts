@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile, isAdmin } from "@/lib/auth";
 import { sanitizeArticleHtml } from "@/lib/sanitize";
 import { sendApprovedEmail } from "@/lib/mail";
-import { revalidateEverything } from "@/lib/revalidate";
+import { revalidateEverything, revalidateTeam } from "@/lib/revalidate";
 
 export type AdminState = { ok?: boolean; error?: string } | undefined;
 
@@ -31,6 +31,7 @@ export async function setReporterStatus(form: FormData) {
     await sendApprovedEmail(before.email, before.name).catch((e) => console.error("approval email failed:", e));
   }
   revalidatePath("/[locale]/admin", "layout");
+  revalidateTeam();
 }
 
 export async function makeAdmin(form: FormData) {
@@ -39,6 +40,7 @@ export async function makeAdmin(form: FormData) {
   if (!id) return;
   await supabase.from("profiles").update({ role: "admin", status: "approved" }).eq("id", id);
   revalidatePath("/[locale]/admin", "layout");
+  revalidateTeam();
 }
 
 export async function saveCategory(_: AdminState, form: FormData): Promise<AdminState> {
@@ -140,5 +142,43 @@ export async function saveAdBanners(_: AdminState, form: FormData): Promise<Admi
   if (error) return { error: error.message };
   revalidatePath("/[locale]", "page");
   revalidatePath("/[locale]/news/[id]/[[...slug]]", "page");
+  return { ok: true };
+}
+
+export async function saveTeamSettings(form: FormData) {
+  const supabase = await adminClient();
+  const id = String(form.get("id") ?? "");
+  if (!id) return;
+  const designation = String(form.get("designation") ?? "").trim().replace(/\s+/g, " ").slice(0, 60);
+  await supabase.from("profiles")
+    .update({ designation, show_in_team: form.get("show_in_team") === "on" })
+    .eq("id", id);
+  revalidatePath("/[locale]/admin", "layout");
+  revalidateTeam();
+}
+
+export async function reviewIdCard(form: FormData) {
+  const supabase = await adminClient();
+  const id = String(form.get("id") ?? "");
+  const decision = String(form.get("decision") ?? "");
+  if (!id || (decision !== "approved" && decision !== "rejected")) return;
+  const note = String(form.get("note") ?? "").trim().slice(0, 300);
+  await supabase.from("profiles")
+    .update({ id_card_status: decision, id_card_note: decision === "rejected" ? note || null : null })
+    .eq("id", id);
+  revalidatePath("/[locale]/admin", "layout");
+  revalidatePath("/[locale]/account", "layout");
+}
+
+export async function saveIdCardTemplate(_: AdminState, form: FormData): Promise<AdminState> {
+  const value: Record<string, string> = {};
+  for (const side of ["front", "back"]) {
+    const path = String(form.get(side) ?? "").trim();
+    if (!path) continue;
+    if (!/^site\/[\w-]+\/[\w.-]+$/.test(path)) return { error: "invalid image" };
+    value[side] = path;
+  }
+  const error = await upsertSetting("id_card_template", value);
+  if (error) return { error: error.message };
   return { ok: true };
 }

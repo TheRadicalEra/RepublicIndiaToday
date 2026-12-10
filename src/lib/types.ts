@@ -48,3 +48,38 @@ export type Article = ArticleCard & {
   created_at: string;
   updated_at: string;
 };
+
+export type IdCardProfile = {
+  id: string;
+  role: "reporter" | "admin";
+  status: ProfileStatus;
+  name: string;
+  mobile: string;
+  city: string;
+  photo_path: string | null;
+  designation: string;
+  show_in_team: boolean;
+  gender: "" | "male" | "female" | "other";
+  dob: string | null;
+  father_name: string;
+  blood_group: string;
+  address: string;
+  district: string;
+  pincode: string;
+  whatsapp: string;
+  aadhaar_path: string | null;
+  id_card_status: "none" | "requested" | "approved" | "rejected";
+  id_card_note: string | null;
+  id_card_requested_at: string | null;
+  member_no: number;
+  card_issued_at: string | null;
+};
+
+export type TeamMember = {
+  member_no: number;
+  name: string;
+  designation: string;
+  city: string;
+  district: string;
+  photo_path: string | null;
+};

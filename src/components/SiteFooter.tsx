@@ -11,7 +11,7 @@ const SOCIALS = [
   { name: "X", href: SOCIAL_LINKS.x, Icon: XIcon, hover: "hover:bg-black" },
 ];
 
-type Labels = { followUs: string; about: string; contact: string; becomeReporter: string };
+type Labels = { followUs: string; about: string; contact: string; becomeReporter: string; team: string };
 
 export function SiteFooter({ labels }: { labels: Labels }) {
   return (
@@ -22,6 +22,7 @@ export function SiteFooter({ labels }: { labels: Labels }) {
           <nav className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-sm text-muted">
             <Link className="hover:text-brand" href="/p/about">{labels.about}</Link>
             <Link className="hover:text-brand" href="/p/contact">{labels.contact}</Link>
+            <Link className="hover:text-brand" href="/team">{labels.team}</Link>
             <Link className="hover:text-brand" href="/register">{labels.becomeReporter}</Link>
           </nav>
         </div>

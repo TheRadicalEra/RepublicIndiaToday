@@ -16,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .eq("status", "published").order("published_at", { ascending: false }).limit(5000),
   ]);
 
-  const sections = ["/", "/latest", ...(categories ?? []).map((c) => `/category/${c.slug}`), "/p/about", "/p/contact"];
+  const sections = ["/", "/latest", ...(categories ?? []).map((c) => `/category/${c.slug}`), "/p/about", "/p/contact", "/team"];
   return [
     ...sections.flatMap((href) =>
       ["gu", "en"].map((locale) => ({

@@ -15,3 +15,7 @@ export function revalidateArticle(id: number) {
 export function revalidateEverything() {
   revalidatePath("/", "layout");
 }
+
+export function revalidateTeam() {
+  revalidatePath("/[locale]/team", "page");
+}

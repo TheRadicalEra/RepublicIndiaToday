@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { AdBannersForm, QrForm, SlotsForm, StaticPageForm } from "@/components/AdminForms";
+import { AdBannersForm, IdCardTemplateForm, QrForm, SlotsForm, StaticPageForm } from "@/components/AdminForms";
 
 const box = "rounded-2xl border border-line bg-surface p-5 shadow-sm";
 
@@ -21,6 +21,7 @@ export default async function AdminSettings({ params }: PageProps<"/[locale]/adm
       <section className={box}><h2 className="font-head mb-3 text-lg font-bold">{t("paymentQr")}</h2><QrForm qr={get("payment_qr")} /></section>
       <section className={box}><h2 className="font-head mb-3 text-lg font-bold">{t("featuredSlots")}</h2><SlotsForm slots={(get("featured_slots") as number[]) ?? []} options={recent ?? []} /></section>
       <section className={box}><h2 className="font-head mb-3 text-lg font-bold">{t("adBanners")}</h2><AdBannersForm banners={(get("ad_banners") as { path: string; link: string }[]) ?? []} /></section>
+      <section className={box}><h2 className="font-head mb-3 text-lg font-bold">{t("idTemplate")}</h2><IdCardTemplateForm template={get("id_card_template") as { front?: string; back?: string } | null} /></section>
       <section className={box}><h2 className="font-head mb-3 text-lg font-bold">{t("pageAbout")}</h2><StaticPageForm pageKey="about" page={get("page_about")} /></section>
       <section className={box}><h2 className="font-head mb-3 text-lg font-bold">{t("pageContact")}</h2><StaticPageForm pageKey="contact" page={get("page_contact")} /></section>
     </div>

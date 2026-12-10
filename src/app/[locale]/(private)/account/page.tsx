@@ -9,6 +9,8 @@ import { PaymentUpload } from "@/components/PaymentUpload";
 import { ProfileForm } from "@/components/ProfileForm";
 import { PhotoUpload } from "@/components/PhotoUpload";
 import { StatusBadge } from "@/components/StatusBadge";
+import { IdCardForm } from "@/components/IdCardForm";
+import { getIdCardProfile } from "@/lib/idcard";
 import { Notice, SubmitButton } from "@/components/ui";
 
 type Qr = { path: string | null; amount?: string; upi_id?: string; note_gu?: string; note_en?: string };
@@ -24,6 +26,8 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/accou
   const qr = needsPayment ? await getSetting<Qr>("payment_qr") : null;
   const qrUrl = imageUrl(qr?.path);
   const note = locale === "en" ? qr?.note_en : qr?.note_gu;
+  const card = await getIdCardProfile(profile.id);
+  const canRequest = admin || s === "approved";
 
   return (
     <div className="space-y-5">
@@ -96,6 +100,36 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/accou
         </div>
         <ProfileForm name={profile.name} mobile={profile.mobile} city={profile.city} />
       </section>
+
+      {card && (
+        <section id="id-card" className="scroll-mt-24 rounded-2xl border border-line bg-surface p-5 shadow-sm">
+          <h2 className="font-head mb-1 text-lg font-bold text-ink">{t("idcard.title")}</h2>
+          {!canRequest ? (
+            <Notice tone="info">{t("idcard.afterApproval")}</Notice>
+          ) : card.id_card_status === "approved" ? (
+            <div className="flex flex-wrap items-center gap-3">
+              <Notice tone="ok">{t("idcard.ready")}</Notice>
+              <Link href="/account/id-card" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-on-fill hover:bg-brand-strong">
+                {t("idcard.open")}
+              </Link>
+            </div>
+          ) : card.id_card_status === "requested" ? (
+            <Notice tone="info">{t("idcard.requested")}</Notice>
+          ) : (
+            <div className="space-y-4">
+              <p className="text-sm text-muted">{t("idcard.intro")}</p>
+              {card.id_card_status === "rejected" && (
+                <Notice tone="error">
+                  {t("idcard.rejected")}
+                  {card.id_card_note && <span className="mt-1 block font-semibold">{t("account.rejectedReason", { reason: card.id_card_note })}</span>}
+                </Notice>
+              )}
+              {!card.photo_path && <Notice tone="warn">{t("idcard.needPhoto")}</Notice>}
+              <IdCardForm d={card} userId={profile.id} />
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

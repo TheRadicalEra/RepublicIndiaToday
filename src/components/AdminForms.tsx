@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
-import { saveAdBanners, saveCategory, savePaymentQr, saveFeaturedSlots, saveStaticPage, type AdminState } from "@/lib/actions/admin";
+import { saveAdBanners, saveIdCardTemplate, saveCategory, savePaymentQr, saveFeaturedSlots, saveStaticPage, type AdminState } from "@/lib/actions/admin";
 import type { Category } from "@/lib/types";
 import { imageUrl } from "@/lib/format";
 import { ImagePicker } from "./ImageUpload";
@@ -130,6 +130,35 @@ export function AdBannersForm({ banners }: { banners: Banner[] }) {
           </Field>
         </fieldset>
       ))}
+      <SubmitButton>{t("admin.save")}</SubmitButton>
+    </form>
+  );
+}
+
+type Template = { front?: string; back?: string };
+export function IdCardTemplateForm({ template }: { template: Template | null }) {
+  const t = useTranslations();
+  const [s, action] = useActionState<AdminState, FormData>(saveIdCardTemplate, undefined);
+  const [sides, setSides] = useState({
+    front: { path: template?.front ?? "", preview: imageUrl(template?.front) ?? "/id-card/front.jpg" },
+    back: { path: template?.back ?? "", preview: imageUrl(template?.back) ?? "/id-card/back.jpg" },
+  });
+  return (
+    <form action={action} className="space-y-4">
+      <Status s={s} />
+      <p className="text-sm text-muted">{t("admin.idTemplateHint")}</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {(["front", "back"] as const).map((side) => (
+          <div key={side} className="space-y-2">
+            <p className="text-sm font-bold">{t(side === "front" ? "idcard.frontSide" : "idcard.backSide")}</p>
+            <input type="hidden" name={side} value={sides[side].path} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={sides[side].preview} alt="" className="w-40 rounded-lg border border-line" />
+            <ImagePicker target="site" onUploaded={(p, u) => setSides((x) => ({ ...x, [side]: { path: p, preview: u } }))}
+              labels={{ choose: t("admin.idTemplateUpload"), uploading: t("account.uploading"), tooBig: t("account.fileTooBig"), badType: t("account.fileType") }} />
+          </div>
+        ))}
+      </div>
       <SubmitButton>{t("admin.save")}</SubmitButton>
     </form>
   );

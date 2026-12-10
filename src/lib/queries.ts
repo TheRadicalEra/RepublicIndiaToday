@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { publicDb } from "@/lib/supabase/public";
-import type { Article, ArticleCard, Category } from "@/lib/types";
+import type { Article, ArticleCard, Category, TeamMember } from "@/lib/types";
 
 export const CARD_COLUMNS =
   "id,title,slug,summary,cover_image_path,published_at,author_name,is_breaking,category_id,language";
@@ -112,4 +112,9 @@ export async function searchArticles(q: string): Promise<ArticleCard[]> {
     .rpc("search_articles", { q: term, lang: null, lim: 40 })
     .select(CARD_COLUMNS);
   return (data as ArticleCard[]) ?? [];
+}
+
+export async function getTeam(): Promise<TeamMember[]> {
+  const { data } = await publicDb.rpc("team_members");
+  return (data as TeamMember[] | null) ?? [];
 }
