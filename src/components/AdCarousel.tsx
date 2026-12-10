@@ -1,13 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { Link } from "@/i18n/navigation";
 
-export type AdSlide = { src: string; link: string };
+export type AdSlide = { src: string; link: string } | { promo: true };
+type PromoText = { title: string; body: string; cta: string };
 
 const INTERVAL_MS = 4000;
 const IDLE_AFTER_TOUCH_MS = 6000;
 
-export function AdCarousel({ slides, label }: { slides: AdSlide[]; label: string }) {
+export function AdCarousel({ slides, label, promo }: { slides: AdSlide[]; label: string; promo: PromoText }) {
   const track = useRef<HTMLDivElement>(null);
   const hovering = useRef(false);
   const lastTouch = useRef(0);
@@ -40,6 +42,16 @@ export function AdCarousel({ slides, label }: { slides: AdSlide[]; label: string
         onTouchStart={() => { lastTouch.current = Date.now(); }}
         className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-xl border border-line bg-surface-2">
         {slides.map((s, i) => {
+          if ("promo" in s) {
+            return (
+              <Link key="promo" href="/p/contact"
+                className="relative flex aspect-[3/1] w-full shrink-0 snap-center flex-col items-center justify-center gap-1 bg-gradient-to-br from-brand to-brand-strong px-4 text-center text-on-fill sm:gap-2">
+                <span className="font-head text-lg leading-tight font-bold sm:text-2xl">{promo.title}</span>
+                <span className="text-xs text-on-fill/85 sm:text-sm">{promo.body}</span>
+                <span className="mt-1 rounded-full bg-surface px-4 py-1.5 text-xs font-bold text-brand sm:text-sm">{promo.cta}</span>
+              </Link>
+            );
+          }
           const img = (
             <Image src={s.src} alt="" fill sizes="(min-width:1280px) 700px, (min-width:1024px) 60vw, 100vw"
               className="object-contain" loading={i === 0 ? "eager" : "lazy"} />
@@ -59,7 +71,7 @@ export function AdCarousel({ slides, label }: { slides: AdSlide[]; label: string
       {slides.length > 1 && (
         <div className="mt-2 flex justify-center gap-1.5">
           {slides.map((s, i) => (
-            <button key={s.src} type="button" onClick={() => { lastTouch.current = Date.now(); go(i); }}
+            <button key={"promo" in s ? "promo" : s.src} type="button" onClick={() => { lastTouch.current = Date.now(); go(i); }}
               aria-label={`${i + 1} / ${slides.length}`} aria-current={i === active ? "true" : undefined}
               className={`h-2 rounded-full transition-all ${i === active ? "w-5 bg-brand" : "w-2 bg-line"}`} />
           ))}
