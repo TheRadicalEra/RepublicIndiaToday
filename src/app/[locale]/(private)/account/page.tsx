@@ -109,9 +109,11 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/accou
           ) : card.id_card_status === "approved" ? (
             <div className="flex flex-wrap items-center gap-3">
               <Notice tone="ok">{t("idcard.ready")}</Notice>
-              <Link href="/account/id-card" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-on-fill hover:bg-brand-strong">
-                {t("idcard.open")}
-              </Link>
+              {card.id_card_path && (
+                <a href={`/api/id-card/file/${profile.id}?download`} className="rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-on-fill hover:bg-brand-strong">
+                  {t("idcard.open")}
+                </a>
+              )}
             </div>
           ) : card.id_card_status === "requested" ? (
             <Notice tone="info">{t("idcard.requested")}</Notice>

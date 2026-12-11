@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { reviewIdCard } from "@/lib/actions/admin";
+import { rejectIdCard } from "@/lib/actions/admin";
+import { CardUpload } from "@/components/CardUpload";
 import { ID_CARD_COLUMNS, cardNumber } from "@/lib/idcard";
 import { formatDate, imageUrl } from "@/lib/format";
 import type { IdCardProfile } from "@/lib/types";
@@ -28,15 +28,12 @@ export default async function AdminIdCards({ params, searchParams }: PageProps<"
     : { data: [] };
   const urlFor = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
 
-  const decide = (p: IdCardProfile, decision: "approved" | "rejected", label: string, variant: "primary" | "danger") => (
-    <form action={reviewIdCard} className="flex flex-wrap items-center gap-2">
+  const reject = (p: IdCardProfile) => (
+    <form action={rejectIdCard} className="flex flex-wrap items-center gap-2">
       <input type="hidden" name="id" value={p.id} />
-      <input type="hidden" name="decision" value={decision} />
-      {decision === "rejected" && (
-        <input name="note" maxLength={300} placeholder={t("admin.reason")} aria-label={t("admin.reason")}
-          className={`${inputCls} !w-56 !py-1.5 !text-sm`} />
-      )}
-      <SubmitButton variant={variant} className="!rounded-lg !px-3 !py-1.5 !text-xs">{label}</SubmitButton>
+      <input name="note" maxLength={300} placeholder={t("admin.reason")} aria-label={t("admin.reason")}
+        className={`${inputCls} !w-56 !py-1.5 !text-sm`} />
+      <SubmitButton variant="danger" className="!rounded-lg !px-3 !py-1.5 !text-xs">{t("admin.reject")}</SubmitButton>
     </form>
   );
 
@@ -86,11 +83,16 @@ export default async function AdminIdCards({ params, searchParams }: PageProps<"
                   {aadhaar ? (
                     <a href={aadhaar} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-brand hover:underline">{t("idcard.viewAadhaar")} ↗</a>
                   ) : <span className="text-sm text-danger">{t("idcard.noAadhaar")}</span>}
-                  <Link href={`/admin/reporters/${p.id}/card`} className="text-sm font-bold text-brand hover:underline">{t("idcard.previewCard")}</Link>
+                  {photo && <a href={photo} target="_blank" rel="noopener noreferrer" download className="text-sm font-bold text-brand hover:underline">{t("idcard.downloadPhoto")} ↗</a>}
+                  {p.id_card_path && <a href={`/api/id-card/file/${p.id}`} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-ok hover:underline">{t("idcard.viewUploadedCard")} ↗</a>}
                 </div>
-                <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
-                  {p.id_card_status !== "approved" && decide(p, "approved", t("admin.approve"), "primary")}
-                  {decide(p, "rejected", t("admin.reject"), "danger")}
+                <div className="flex flex-wrap items-start gap-4 border-t border-line pt-3">
+                  <CardUpload reporterId={p.id} hasCard={!!p.id_card_path} labels={{
+                    choose: t("idcard.uploadCard"), replace: t("idcard.replaceCard"), uploading: t("account.uploading"),
+                    doneEmailed: t("idcard.issuedEmailed"), doneNoEmail: t("idcard.issuedNoEmail"),
+                    tooBig: t("idcard.cardTooBig"), badType: t("idcard.cardType"),
+                  }} />
+                  {reject(p)}
                 </div>
               </div>
             </li>

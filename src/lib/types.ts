@@ -71,6 +71,7 @@ export type IdCardProfile = {
   id_card_status: "none" | "requested" | "approved" | "rejected";
   id_card_note: string | null;
   id_card_requested_at: string | null;
+  id_card_path: string | null;
   member_no: number;
   card_issued_at: string | null;
 };

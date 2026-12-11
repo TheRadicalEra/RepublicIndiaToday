@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile, isAdmin } from "@/lib/auth";
 import { sanitizeArticleHtml } from "@/lib/sanitize";
-import { sendApprovedEmail } from "@/lib/mail";
+import { sendApprovedEmail, sendIdCardEmail } from "@/lib/mail";
 import { revalidateEverything, revalidateTeam } from "@/lib/revalidate";
 
 export type AdminState = { ok?: boolean; error?: string } | undefined;
@@ -157,28 +157,45 @@ export async function saveTeamSettings(form: FormData) {
   revalidateTeam();
 }
 
-export async function reviewIdCard(form: FormData) {
+export async function rejectIdCard(form: FormData) {
   const supabase = await adminClient();
   const id = String(form.get("id") ?? "");
-  const decision = String(form.get("decision") ?? "");
-  if (!id || (decision !== "approved" && decision !== "rejected")) return;
+  if (!id) return;
   const note = String(form.get("note") ?? "").trim().slice(0, 300);
-  await supabase.from("profiles")
-    .update({ id_card_status: decision, id_card_note: decision === "rejected" ? note || null : null })
-    .eq("id", id);
+  await supabase.from("profiles").update({ id_card_status: "rejected", id_card_note: note || null }).eq("id", id);
   revalidatePath("/[locale]/admin", "layout");
   revalidatePath("/[locale]/account", "layout");
 }
 
-export async function saveIdCardTemplate(_: AdminState, form: FormData): Promise<AdminState> {
-  const value: Record<string, string> = {};
-  for (const side of ["front", "back"]) {
-    const path = String(form.get(side) ?? "").trim();
-    if (!path) continue;
-    if (!/^site\/[\w-]+\/[\w.-]+$/.test(path)) return { error: "invalid image" };
-    value[side] = path;
-  }
-  const error = await upsertSetting("id_card_template", value);
+export type CardUploadResult = { ok?: boolean; emailed?: boolean; error?: string };
+
+export async function issueIdCard(id: string, path: string): Promise<CardUploadResult> {
+  const supabase = await adminClient();
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !path.startsWith(`${id}/card-`) || path.length > 200) return { error: "invalid" };
+
+  const { data: before } = await supabase.from("profiles").select("name,email,id_card_path").eq("id", id).maybeSingle();
+  if (!before) return { error: "not found" };
+  const { error } = await supabase.from("profiles")
+    .update({ id_card_path: path, id_card_status: "approved", id_card_note: null })
+    .eq("id", id);
   if (error) return { error: error.message };
-  return { ok: true };
+  if (before.id_card_path && before.id_card_path !== path) {
+    await supabase.storage.from("id-documents").remove([before.id_card_path]);
+  }
+  revalidatePath("/[locale]/admin", "layout");
+  revalidatePath("/[locale]/account", "layout");
+
+  let emailed = false;
+  if (before.email) {
+    const { data: file } = await supabase.storage.from("id-documents").download(path);
+    if (file) {
+      const ext = path.split(".").pop() ?? "pdf";
+      emailed = await sendIdCardEmail(before.email, before.name, {
+        filename: `press-id-card.${ext}`,
+        content: Buffer.from(await file.arrayBuffer()),
+        contentType: file.type || "application/pdf",
+      }).catch((e) => { console.error("id card email failed:", e); return false; });
+    }
+  }
+  return { ok: true, emailed };
 }

@@ -1,7 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { setReporterStatus, makeAdmin, saveTeamSettings } from "@/lib/actions/admin";
-import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/format";
 import type { Profile } from "@/lib/types";
 import { FilterTabs } from "@/components/FilterTabs";
@@ -60,7 +59,6 @@ export default async function Reporters({ params, searchParams }: PageProps<"/[l
                     </label>
                     <div className="flex items-center gap-2">
                       <SubmitButton variant="secondary" className="!rounded-lg !px-3 !py-1 !text-xs">{t("admin.save")}</SubmitButton>
-                      <Link href={`/admin/reporters/${p.id}/card`} className="text-xs font-semibold text-brand hover:underline">{t("idcard.viewCard")}</Link>
                     </div>
                   </form>
                 </td>

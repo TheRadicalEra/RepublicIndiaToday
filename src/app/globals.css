@@ -162,13 +162,3 @@ body {
 }
 #google_translate_element .goog-te-gadget-simple a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 0.25rem; }
 #google_translate_element .goog-te-gadget-simple a span { color: inherit !important; border-left: 0 !important; }
-
-@media print {
-  @page { size: A4; margin: 12mm; }
-  body:has(.id-card-print) * { visibility: hidden; }
-  body:has(.id-card-print) .id-card-print,
-  body:has(.id-card-print) .id-card-print * { visibility: visible; }
-  body:has(.id-card-print) { padding: 0; background: #fff; }
-  .id-card-print { position: absolute; top: 0; left: 0; justify-content: flex-start; gap: 8mm; }
-  .id-card-print .id-card-side { height: 86mm; width: auto; max-width: none; box-shadow: none; border-radius: 0; }
-}
